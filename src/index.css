@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui;
+  line-height: 1.6;
+  font-weight: 400;
+  color: #44403C;
+  background-color: #FAF7F2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #FAF7F2;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4C29A;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8DB59E;
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary-500 text-white font-medium text-sm hover:bg-primary-600 active:bg-primary-700 transition-all duration-200 shadow-soft hover:shadow-card disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white text-primary-700 font-medium text-sm border border-primary-200 hover:bg-primary-50 hover:border-primary-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent-500 text-white font-medium text-sm hover:bg-accent-600 active:bg-accent-700 transition-all duration-200 shadow-soft hover:shadow-card disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-stone-600 font-medium text-sm hover:bg-stone-100 transition-all duration-200;
+  }
+
+  .card {
+    @apply bg-white rounded-2xl shadow-soft border border-stone-100 overflow-hidden;
+  }
+
+  .card-hover {
+    @apply card hover:shadow-hover hover:-translate-y-0.5 transition-all duration-300 cursor-pointer;
+  }
+
+  .input-base {
+    @apply w-full px-4 py-2.5 rounded-lg border border-stone-200 bg-white text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-400 transition-all duration-200;
+  }
+
+  .input-label {
+    @apply block text-sm font-medium text-stone-700 mb-1.5;
+  }
+
+  .section-title {
+    @apply text-xl font-serif font-semibold text-stone-800;
+  }
+
+  .stat-card {
+    @apply bg-gradient-to-br rounded-2xl p-5 text-white shadow-card;
+  }
+
+  .page-header {
+    @apply flex items-center justify-between mb-6;
+  }
+
+  .page-title {
+    @apply text-2xl font-serif font-bold text-stone-800;
+  }
+
+  .page-subtitle {
+    @apply text-sm text-stone-500 mt-1;
+  }
+
+  .tag {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium;
+  }
+}
+
+.paw-bg {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 20c-2 0-4 1.5-4 4s2 4 4 4 4-1.5 4-4-2-4-4-4zm-10 4c-1.5 0-3 1-3 2.5s1.5 2.5 3 2.5 3-1 3-2.5-1.5-2.5-3-2.5zm20 0c-1.5 0-3 1-3 2.5s1.5 2.5 3 2.5 3-1 3-2.5-1.5-2.5-3-2.5zm-15 10c-1.5 0-2.5 1.5-2.5 3.5S23.5 51 25 51s2.5-1.5 2.5-3.5S26.5 34 25 34zm10 0c-1.5 0-2.5 1.5-2.5 3.5S33.5 51 35 51s2.5-1.5 2.5-3.5S36.5 34 35 34z' fill='%232D5A3D' fill-opacity='0.03'/%3E%3C/svg%3E");
+}
