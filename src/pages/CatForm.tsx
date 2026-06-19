@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Save,
@@ -55,6 +55,9 @@ function getInitialAgeCategory(months: number): AgeCategory {
 
 export default function CatForm() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const colonyIdFromQuery = searchParams.get('colonyId');
+  const catNameFromQuery = searchParams.get('name');
   const navigate = useNavigate();
 
   const isEditMode = id !== 'new' && !!id;
@@ -91,6 +94,17 @@ export default function CatForm() {
       });
     }
   }, [isEditMode, editingCat]);
+
+  useEffect(() => {
+    if (!isEditMode) {
+      if (colonyIdFromQuery) {
+        setFormData((prev) => ({ ...prev, colony_id: colonyIdFromQuery }));
+      }
+      if (catNameFromQuery) {
+        setFormData((prev) => ({ ...prev, name: catNameFromQuery }));
+      }
+    }
+  }, [isEditMode, colonyIdFromQuery, catNameFromQuery]);
 
   useEffect(() => {
     const autoIsKitten = formData.estimated_age_months < 6;

@@ -305,7 +305,6 @@ export default function HealthForm() {
 
   const confirmSubmitAnyway = () => {
     setShowAbnormalWarning(false);
-    const fakeEvent = { preventDefault: () => {} } as React.FormEvent;
     const basePayload = {
       cat_id: formData.cat_id,
       observer_id: formData.observer_id,

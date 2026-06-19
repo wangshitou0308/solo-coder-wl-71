@@ -10,6 +10,11 @@ import type {
   CatStatus,
   SurgeryMethod,
   UserRole,
+  TaskType,
+  TaskStatus,
+  TaskPriority,
+  ObservationCycleType,
+  TnrPlanStatus,
 } from '../types';
 
 export const COLOR_PATTERNS: readonly ColorPattern[] = [
@@ -111,3 +116,96 @@ export const WEATHER_TYPES = ['晴', '多云', '阴', '小雨', '中雨', '大�
 export const VACCINE_TYPES = ['猫三联', '狂犬疫苗', '猫瘟', '猫鼻支'] as const;
 
 export const DEWORMING_TYPES = ['体内驱虫', '体外驱虫', '体内外同驱'] as const;
+
+export const TASK_TYPES: readonly TaskType[] = [
+  'release',
+  'health',
+  'observation',
+  'supply',
+  'custom',
+] as const;
+
+export const TASK_TYPE_LABELS: Record<TaskType, string> = {
+  release: '待放归',
+  health: '健康异常',
+  observation: '观察计划到期',
+  supply: '物资逾期',
+  custom: '手动任务',
+};
+
+export const TASK_STATUSES: readonly TaskStatus[] = [
+  'pending',
+  'processing',
+  'completed',
+  'ignored',
+] as const;
+
+export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
+  pending: '待处理',
+  processing: '处理中',
+  completed: '已完成',
+  ignored: '已忽略',
+};
+
+export const TASK_PRIORITIES: readonly TaskPriority[] = [
+  'high',
+  'medium',
+  'low',
+] as const;
+
+export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
+  high: '高',
+  medium: '中',
+  low: '低',
+};
+
+export const OBSERVATION_CYCLE_TYPES: readonly ObservationCycleType[] = [
+  'daily',
+  'weekly',
+  'biweekly',
+  'custom',
+] as const;
+
+export const OBSERVATION_CYCLE_LABELS: Record<ObservationCycleType, string> = {
+  daily: '每日',
+  weekly: '每周',
+  biweekly: '每两周',
+  custom: '自定义天数',
+};
+
+export const OBSERVATION_CYCLE_DAYS: Record<ObservationCycleType, number> = {
+  daily: 1,
+  weekly: 7,
+  biweekly: 14,
+  custom: 7,
+};
+
+export const TNR_PLAN_STATUSES: readonly TnrPlanStatus[] = [
+  'planned',
+  'in_progress',
+  'completed',
+  'cancelled',
+] as const;
+
+export const TNR_PLAN_STATUS_LABELS: Record<TnrPlanStatus, string> = {
+  planned: '计划中',
+  in_progress: '执行中',
+  completed: '已完成',
+  cancelled: '已取消',
+};
+
+export const WEATHER_OPTIONS = [
+  '晴',
+  '多云',
+  '阴',
+  '小雨',
+  '中雨',
+  '大雨',
+  '雷阵雨',
+  '小雪',
+  '中雪',
+  '大雪',
+  '雾',
+  '霾',
+] as const;
+

@@ -12,6 +12,8 @@ import {
   ChevronLeft,
   ChevronRight,
   User,
+  CalendarCheck2,
+  ListTodo,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -20,7 +22,9 @@ const navItems = [
   { to: '/colonies', label: '群落管理', icon: MapPin },
   { to: '/cats', label: '猫只档案', icon: Cat },
   { to: '/tnr', label: 'TNR记录', icon: Scissors },
+  { to: '/tnr-plans', label: 'TNR计划', icon: CalendarCheck2 },
   { to: '/health', label: '健康监测', icon: Heart },
+  { to: '/tasks', label: '任务中心', icon: ListTodo },
   { to: '/resources/hospitals', label: '合作医院', icon: Building2 },
   { to: '/resources/supplies', label: '物资管理', icon: Package },
   { to: '/statistics', label: '统计分析', icon: BarChart3 },

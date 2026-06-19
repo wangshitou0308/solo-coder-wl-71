@@ -11,11 +11,16 @@ import {
   Scissors,
   Baby,
   AlertTriangle,
+  Heart,
   HeartPulse,
   Syringe,
   Eye,
   Plus,
   CalendarDays,
+  CalendarPlus,
+  PlayCircle,
+  Sun,
+  Camera,
   ChevronRight,
   CheckCircle2,
   XCircle,
@@ -50,7 +55,7 @@ import type {
   Severity,
 } from '@/types';
 
-type TabType = 'cats' | 'tnr' | 'plans' | 'health';
+type TabType = 'cats' | 'tnr' | 'plans' | 'observations' | 'health';
 
 const AVATAR_COLORS = [
   'from-orange-400 to-amber-500',
@@ -154,6 +159,7 @@ export default function ColonyDetail() {
     tnrRecords,
     healthRecords,
     observationPlans,
+    observationRecords,
     deleteColony,
   } = useAppStore();
 
@@ -200,6 +206,11 @@ export default function ColonyDetail() {
       ),
     [observationPlans, id]
   );
+
+  const colonyObservationRecords = useMemo(() => {
+    const records = observationRecords.filter((r) => r.colony_id === id);
+    return sortByDate(records, 'observation_date', 'desc');
+  }, [observationRecords, id]);
 
   const catIds = useMemo(() => colonyCats.map((c) => c.id), [colonyCats]);
 
@@ -331,6 +342,35 @@ export default function ColonyDetail() {
         <p className="line-clamp-2 text-sm text-stone-500">{p.tasks}</p>
       ),
     },
+    {
+      key: 'actions',
+      title: '操作',
+      width: '200px',
+      align: 'right' as const,
+      render: (p: ObservationPlan) => {
+        const due = isObservationDue(p.next_due_date);
+        return (
+          <div className="flex items-center justify-end gap-2">
+            <button
+              onClick={() => navigate(`/observation-plans/${p.id}/edit`)}
+              className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-50"
+            >
+              <Edit3 className="h-3 w-3" />
+              编辑
+            </button>
+            {due && p.is_active && (
+              <button
+                onClick={() => navigate(`/observation-plans/${p.id}/execute`)}
+                className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-primary-500 to-primary-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:shadow-md transition-all"
+              >
+                <PlayCircle className="h-3 w-3" />
+                执行观察
+              </button>
+            )}
+          </div>
+        );
+      },
+    },
   ];
 
   const healthColumns = [
@@ -423,6 +463,7 @@ export default function ColonyDetail() {
     { key: 'cats', label: '猫只列表', count: stats.totalCats },
     { key: 'tnr', label: 'TNR历史', count: colonyTnrRecords.length },
     { key: 'plans', label: '观察计划', count: colonyObservationPlans.length },
+    { key: 'observations', label: '观察记录', count: colonyObservationRecords.length },
     { key: 'health', label: '健康记录', count: colonyHealthRecords.length },
   ];
 
@@ -747,16 +788,210 @@ export default function ColonyDetail() {
         {activeTab === 'plans' && (
           <div className="space-y-4">
             <div className="flex justify-end">
-              <button className="inline-flex items-center gap-2 rounded-xl border border-primary-200 bg-primary-50 px-4 py-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-100">
+              <Link
+                to={`/observation-plans/new?colonyId=${colony.id}`}
+                className="inline-flex items-center gap-2 rounded-xl border border-primary-200 bg-primary-50 px-4 py-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-100"
+              >
                 <Plus className="h-4 w-4" />
                 添加观察计划
-              </button>
+              </Link>
             </div>
             <DataTable
               columns={planColumns}
               data={colonyObservationPlans}
               emptyText="暂无观察计划"
             />
+          </div>
+        )}
+
+        {activeTab === 'observations' && (
+          <div className="space-y-4">
+            <div className="flex justify-end gap-2">
+              <button className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-50">
+                <Camera className="h-4 w-4" />
+                上传照片
+              </button>
+              <Link
+                to="/observation-plans/new"
+                className="inline-flex items-center gap-2 rounded-xl border border-primary-200 bg-primary-50 px-4 py-2 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-100"
+              >
+                <CalendarPlus className="h-4 w-4" />
+                新建观察计划
+              </Link>
+              <button className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 px-4 py-2 text-sm font-medium text-white shadow-md shadow-primary-500/25 transition-all hover:shadow-lg hover:shadow-primary-500/30">
+                <Eye className="h-4 w-4" />
+                记录观察
+              </button>
+            </div>
+
+            {colonyObservationRecords.length === 0 ? (
+              <EmptyState
+                title="暂无观察记录"
+                description="该群落尚未进行过观察记录，开始第一次观察吧"
+                icon={<Eye className="h-10 w-10 text-primary-400" />}
+              />
+            ) : (
+              <div className="space-y-4">
+                {colonyObservationRecords.map((record) => {
+                  const observer = userMap.get(record.observer_id);
+                  const plan = record.observation_plan_id
+                    ? observationPlans.find((p) => p.id === record.observation_plan_id)
+                    : null;
+
+                  const abnormalCount = record.abnormal_cats?.length || 0;
+
+                  return (
+                    <div
+                      key={record.id}
+                      className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                        <div className="flex items-start gap-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-md">
+                            <Eye className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <h4 className="font-bold text-stone-800">
+                              {plan ? plan.plan_name : '临时观察记录'}
+                            </h4>
+                            <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-stone-500">
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                {formatDate(record.observation_date)}
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <User className="h-3 w-3" />
+                                {observer?.name || '-'}
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <Sun className="h-3 w-3" />
+                                {record.weather || '-'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <StatusBadge
+                            status={`现场${record.cat_count_seen || 0}只`}
+                            type="info"
+                          />
+                          {abnormalCount > 0 && (
+                            <StatusBadge
+                              status={`${abnormalCount}只异常`}
+                              type="warning"
+                            />
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div className="rounded-xl border border-stone-100 bg-stone-50 p-3">
+                          <div className="text-xs font-semibold text-stone-500 mb-1">猫只统计</div>
+                          <div className="text-2xl font-bold text-stone-800">
+                            {record.cat_count_seen || 0}
+                            <span className="text-sm font-normal text-stone-500 ml-1">
+                              / {record.cat_count_expected || '?'} 只
+                            </span>
+                          </div>
+                        </div>
+                        <div className="rounded-xl border border-stone-100 bg-stone-50 p-3">
+                          <div className="text-xs font-semibold text-stone-500 mb-1">天气</div>
+                          <div className="text-xl font-bold text-stone-800">
+                            {record.weather || '未记录'}
+                          </div>
+                        </div>
+                      </div>
+
+                      {record.notes && (
+                        <div className="mb-4 rounded-xl border border-primary-100 bg-primary-50/50 p-4">
+                          <div className="text-xs font-semibold text-primary-600 mb-2">观察备注</div>
+                          <p className="text-sm text-stone-700 leading-relaxed whitespace-pre-wrap">
+                            {record.notes}
+                          </p>
+                        </div>
+                      )}
+
+                      {record.abnormal_cats && record.abnormal_cats.length > 0 && (
+                        <div className="mb-4">
+                          <div className="text-xs font-semibold text-stone-500 mb-2 flex items-center gap-1">
+                            <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                            异常猫只记录（{record.abnormal_cats.length}只）
+                          </div>
+                          <div className="space-y-2">
+                            {record.abnormal_cats.map((abn, idx) => (
+                              <div
+                                key={idx}
+                                className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 flex items-start gap-3"
+                              >
+                                {abn.photo_url && (
+                                  <img
+                                    src={abn.photo_url}
+                                    alt={abn.cat_name}
+                                    className="h-12 w-12 rounded-lg object-cover flex-shrink-0"
+                                  />
+                                )}
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <span className="font-medium text-amber-900 text-sm">
+                                      {abn.cat_name || '未知猫只'}
+                                    </span>
+                                    {abn.cat_id && (
+                                      <Link
+                                        to={`/cats/${abn.cat_id}`}
+                                        className="text-xs text-primary-600 hover:underline"
+                                      >
+                                        查看猫档案
+                                      </Link>
+                                    )}
+                                  </div>
+                                  <p className="text-xs text-amber-800">
+                                    {abn.description}
+                                  </p>
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                  <Link
+                                    to={`/health/new?catId=${abn.cat_id || ''}`}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[10px] font-medium text-white hover:bg-emerald-700"
+                                  >
+                                    <Heart className="h-3 w-3" />
+                                    创建健康记录
+                                  </Link>
+                                  {!abn.cat_id && (
+                                    <Link
+                                      to={`/cats/new?colonyId=${colony?.id}&name=${encodeURIComponent(abn.cat_name)}`}
+                                      className="inline-flex items-center gap-1 rounded-lg bg-primary-600 px-2.5 py-1 text-[10px] font-medium text-white hover:bg-primary-700"
+                                    >
+                                      <Plus className="h-3 w-3" />
+                                      新建猫档案
+                                    </Link>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {record.photos && record.photos.length > 0 && (
+                        <div>
+                          <div className="text-xs font-semibold text-stone-500 mb-2">现场照片</div>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                            {record.photos.map((photo, idx) => (
+                              <img
+                                key={idx}
+                                src={photo}
+                                alt={`现场照片${idx + 1}`}
+                                className="aspect-square rounded-xl object-cover border border-stone-200"
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 

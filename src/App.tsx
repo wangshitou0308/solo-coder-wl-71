@@ -23,6 +23,12 @@ import HospitalList from '@/pages/HospitalList';
 import SupplyList from '@/pages/SupplyList';
 
 import Statistics from '@/pages/Statistics';
+import TaskCenter from '@/pages/TaskCenter';
+import ObservationExecute from '@/pages/ObservationExecute';
+import ObservationPlanForm from '@/pages/ObservationPlanForm';
+import TnrPlanList from '@/pages/TnrPlanList';
+import TnrPlanForm from '@/pages/TnrPlanForm';
+import TnrPlanDetail from '@/pages/TnrPlanDetail';
 
 function NotFound() {
   return (
@@ -63,6 +69,20 @@ export default function App() {
           <Route path="/health/new" element={<HealthForm />} />
           <Route path="/health/:id" element={<HealthDetail />} />
           <Route path="/health/:id/edit" element={<HealthForm />} />
+
+          {/* 任务中心 */}
+          <Route path="/tasks" element={<TaskCenter />} />
+
+          {/* 观察计划相关 */}
+          <Route path="/observation-plans/new" element={<ObservationPlanForm />} />
+          <Route path="/observation-plans/:id/edit" element={<ObservationPlanForm />} />
+          <Route path="/observation-plans/:planId/execute" element={<ObservationExecute />} />
+
+          {/* TNR计划相关 */}
+          <Route path="/tnr-plans" element={<TnrPlanList />} />
+          <Route path="/tnr-plans/new" element={<TnrPlanForm />} />
+          <Route path="/tnr-plans/:id/edit" element={<TnrPlanForm />} />
+          <Route path="/tnr-plans/:id" element={<TnrPlanDetail />} />
 
           <Route path="/resources/hospitals" element={<HospitalList />} />
           <Route path="/resources/supplies" element={<SupplyList />} />

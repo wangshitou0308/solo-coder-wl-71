@@ -89,6 +89,7 @@ export interface TnrRecord {
   releaser_id: string | null;
   release_notes: string;
   status: TnrStatus;
+  tnr_plan_id?: string | null;
 }
 
 export type Severity = '轻微' | '中等' | '严重' | '危急';
@@ -110,17 +111,31 @@ export interface HealthRecord {
   is_resolved: boolean;
   treatment_plan: string;
   notes: string;
+  source_observation_id?: string | null;
 }
+
+export type ObservationCycleType = 'daily' | 'weekly' | 'biweekly' | 'custom';
 
 export interface ObservationPlan {
   id: string;
   colony_id: string;
   plan_name: string;
+  cycle_type: ObservationCycleType;
   cycle_days: number;
+  custom_days?: number | null;
   next_due_date: string;
   observer_id: string;
+  backup_observer_id?: string | null;
   tasks: string;
   is_active: boolean;
+  created_at: string;
+}
+
+export interface AbnormalCatNote {
+  cat_id?: string | null;
+  cat_name: string;
+  description: string;
+  photo_url?: string | null;
 }
 
 export interface ObservationRecord {
@@ -128,10 +143,14 @@ export interface ObservationRecord {
   colony_id: string;
   observer_id: string;
   observation_date: string;
-  cat_count_seen: number;
+  observation_plan_id?: string | null;
   weather: string;
+  cat_count_seen: number;
+  cat_count_expected?: number | null;
+  abnormal_cats: AbnormalCatNote[];
   notes: string;
   photos: string[];
+  created_at: string;
 }
 
 export interface Hospital {
@@ -144,6 +163,7 @@ export interface Hospital {
   discount_rate: string;
   notes: string;
   is_active: boolean;
+  daily_capacity?: number;
 }
 
 export type SupplyCategory = '诱捕笼' | '医疗物资' | '猫粮' | '其他';
@@ -177,4 +197,67 @@ export interface BcsLevel {
   score: number;
   label: string;
   color: string;
+}
+
+export type TaskType = 'release' | 'health' | 'observation' | 'supply' | 'custom';
+export type TaskStatus = 'pending' | 'processing' | 'completed' | 'ignored';
+export type TaskPriority = 'high' | 'medium' | 'low';
+
+export interface Task {
+  id: string;
+  type: TaskType;
+  title: string;
+  description: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  assignee_id: string | null;
+  creator_id: string;
+  deadline: string | null;
+  source_type: 'auto' | 'manual';
+  related_record_type: 'cat' | 'colony' | 'tnr' | 'supply' | 'observation_plan' | null;
+  related_record_id: string | null;
+  processing_notes: string;
+  created_at: string;
+  updated_at: string;
+  status_changed_at: string | null;
+  custom_fields?: Record<string, string>;
+}
+
+export type TnrPlanStatus = 'planned' | 'in_progress' | 'completed' | 'cancelled';
+
+export interface TnrPlanCageNeed {
+  supply_item_id: string;
+  quantity: number;
+}
+
+export interface TnrPlanTargetCat {
+  cat_id: string;
+  status: 'pending' | 'trapped' | 'surgery' | 'recovery' | 'released' | 'skipped';
+  tnr_record_id?: string | null;
+  notes?: string;
+}
+
+export interface ResourceConflict {
+  type: 'cage' | 'hospital' | 'assignee';
+  severity: 'warning' | 'error';
+  message: string;
+}
+
+export interface TnrPlan {
+  id: string;
+  plan_name: string;
+  colony_id: string;
+  plan_date: string;
+  trap_location: string;
+  trapper_ids: string[];
+  hospital_id: string | null;
+  expected_surgery_date?: string | null;
+  cage_needs: TnrPlanCageNeed[];
+  target_cats: TnrPlanTargetCat[];
+  status: TnrPlanStatus;
+  cancel_reason?: string | null;
+  cancelled_at?: string | null;
+  notes: string;
+  created_at: string;
+  created_by: string;
 }
