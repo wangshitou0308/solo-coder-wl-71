@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Search,
   Plus,
@@ -23,6 +23,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import type { Colony } from '@/types';
 
 export default function ColonyList() {
+  const navigate = useNavigate();
   const { colonies, cats, users, healthRecords } = useAppStore();
 
   const [searchText, setSearchText] = useState('');
@@ -225,9 +226,7 @@ export default function ColonyList() {
           title="没有找到符合条件的群落"
           description="尝试调整筛选条件，或者添加新的群落档案"
           actionText="新建群落"
-          onAction={() => {
-            window.location.href = '/colonies/new';
-          }}
+          onAction={() => navigate('/colonies/new')}
         />
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

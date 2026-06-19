@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, Navigate } from 'react-router-dom';
+import { Link, useNavigate, useParams, Navigate, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
   Save,
@@ -56,8 +56,9 @@ const OBSERVATION_CYCLES = [
 export default function ColonyForm() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const isNewMode = id === 'new';
+  const isNewMode = id === 'new' || location.pathname.endsWith('/new');
   const isEditMode = !isNewMode && !!id;
   const pageTitle = isEditMode ? '编辑群落档案' : '新建群落档案';
 

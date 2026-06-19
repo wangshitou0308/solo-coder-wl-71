@@ -470,14 +470,14 @@ export default function CatDetail() {
               编辑档案
             </Link>
             <button
-              onClick={() => {}}
+              onClick={() => navigate(`/tnr/new?catId=${cat.id}`)}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 py-2.5 text-sm font-medium text-white shadow-md shadow-primary-500/25 transition-all hover:shadow-lg hover:shadow-primary-500/30"
             >
               <Syringe className="h-4 w-4" />
               发起TNR
             </button>
             <button
-              onClick={() => {}}
+              onClick={() => navigate(`/health/new?catId=${cat.id}`)}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary-200 bg-primary-50 py-2.5 text-sm font-medium text-primary-700 transition-colors hover:bg-primary-100"
             >
               <Stethoscope className="h-4 w-4" />

@@ -110,11 +110,12 @@ export default function Statistics() {
 
   const tnrTrendData = useMemo(() => {
     const data = [];
-    const monthsToShow = monthCount;
-    for (let i = monthsToShow - 1; i >= 0; i--) {
-      const month = subMonths(today, i);
-      const mStart = startOfMonth(month);
-      const mEnd = endOfMonth(month);
+    let currentMonth = startOfMonth(rangeStart);
+    const rangeEndMonth = endOfMonth(rangeEnd);
+
+    while (currentMonth <= rangeEndMonth) {
+      const mStart = startOfMonth(currentMonth);
+      const mEnd = endOfMonth(currentMonth);
 
       const monthRecords = tnrRecords.filter((r) => {
         const d = parseISO(r.trap_date);
@@ -130,21 +131,24 @@ export default function Statistics() {
       });
 
       data.push({
-        name: format(month, 'MM月'),
+        name: format(currentMonth, 'MM月'),
         公猫: maleCount,
         母猫: femaleCount,
         合计: monthRecords.length,
       });
+
+      currentMonth = subMonths(currentMonth, -1);
     }
     return data;
-  }, [tnrRecords, cats, today, monthCount]);
+  }, [tnrRecords, cats, rangeStart, rangeEnd]);
 
   const sterilizationTrendData = useMemo(() => {
     const data = [];
-    const monthsToShow = monthCount;
-    for (let i = monthsToShow - 1; i >= 0; i--) {
-      const month = subMonths(today, i);
-      const mEnd = endOfMonth(month);
+    let currentMonth = startOfMonth(rangeStart);
+    const rangeEndMonth = endOfMonth(rangeEnd);
+
+    while (currentMonth <= rangeEndMonth) {
+      const mEnd = endOfMonth(currentMonth);
       const catsBefore = cats.filter((c) => {
         const d = parseISO(c.first_seen);
         return d <= mEnd;
@@ -158,13 +162,15 @@ export default function Statistics() {
       });
       const rate = catsBefore.length === 0 ? 0 : round((neuteredBefore.length / catsBefore.length) * 100, 1);
       data.push({
-        name: format(month, 'MM月'),
+        name: format(currentMonth, 'MM月'),
         绝育率: rate,
         目标线: 80,
       });
+
+      currentMonth = subMonths(currentMonth, -1);
     }
     return data;
-  }, [cats, tnrRecords, today, monthCount]);
+  }, [cats, tnrRecords, rangeStart, rangeEnd]);
 
   const colonySterilizationData = useMemo(() => {
     return colonies
@@ -203,11 +209,11 @@ export default function Statistics() {
       其他: number;
     }
     const dataMap = new Map<string, HealthAbnormalRow>();
-    const monthsToShow = Math.min(monthCount, 6);
+    let currentMonth = startOfMonth(rangeStart);
+    const rangeEndMonth = endOfMonth(rangeEnd);
 
-    for (let i = monthsToShow - 1; i >= 0; i--) {
-      const month = subMonths(today, i);
-      const monthKey = format(month, 'MM月');
+    while (currentMonth <= rangeEndMonth) {
+      const monthKey = format(currentMonth, 'MM月');
       dataMap.set(monthKey, {
         name: monthKey,
         口炎: 0,
@@ -216,15 +222,13 @@ export default function Statistics() {
         呼吸道: 0,
         其他: 0,
       });
+      currentMonth = subMonths(currentMonth, -1);
     }
 
     healthRecords.forEach((h) => {
       try {
         const d = parseISO(h.record_date);
-        const mStart = startOfMonth(d);
-        const mEnd = endOfMonth(d);
-        const rangeStartMonth = startOfMonth(subMonths(today, monthsToShow - 1));
-        if (mStart < rangeStartMonth || mEnd > endOfMonth(today)) return;
+        if (!isWithinInterval(d, { start: rangeStart, end: rangeEnd })) return;
 
         const monthKey = format(d, 'MM月');
         const monthData = dataMap.get(monthKey);
@@ -250,7 +254,7 @@ export default function Statistics() {
     });
 
     return Array.from(dataMap.values());
-  }, [healthRecords, today, monthCount]);
+  }, [healthRecords, rangeStart, rangeEnd]);
 
   const hospitalTnrData = useMemo(() => {
     const hospitalMap = new Map<string, number>();

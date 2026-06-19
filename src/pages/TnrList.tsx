@@ -284,7 +284,10 @@ export default function TnrList() {
             </button>
             <div className="relative">
               <button
-                onClick={() => toggleDropdown(r.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleDropdown(r.id);
+                }}
                 className={cn(
                   'inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
                   nextStatus
@@ -298,7 +301,10 @@ export default function TnrList() {
                 <ChevronDown className="h-3.5 w-3.5" />
               </button>
               {openDropdown === r.id && nextStatus && (
-                <div className="absolute right-0 z-30 mt-1 w-48 rounded-xl border border-stone-200 bg-white p-2 shadow-lg">
+                <div
+                  className="absolute right-0 z-30 mt-1 w-48 rounded-xl border border-stone-200 bg-white p-2 shadow-lg"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-stone-400">
                     流转到下一个状态
                   </p>

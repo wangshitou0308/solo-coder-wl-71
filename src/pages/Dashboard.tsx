@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Cat,
   Scissors,
@@ -343,10 +344,13 @@ export default function Dashboard() {
                 </div>
                 <h2 className="text-lg font-bold text-stone-800">重点关注群落</h2>
               </div>
-              <button className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-primary-600 hover:bg-primary-50 transition-colors">
+              <Link
+                to="/colonies?focus=yes"
+                className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-primary-600 hover:bg-primary-50 transition-colors"
+              >
                 查看全部
                 <ChevronRight className="h-4 w-4" />
-              </button>
+              </Link>
             </div>
 
             {focusColonies.length === 0 ? (
